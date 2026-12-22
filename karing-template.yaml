@@ -1,0 +1,26 @@
+mixed-port: 7890
+mode: global
+proxies:
+  - name: "节点IP"
+    type: vless
+    server: "节点IP"
+    port: 0
+    uuid: "UUID密码"
+    network: tcp
+    tls: true
+    udp: true
+    flow: xtls-rprx-vision
+    packet-encoding: xudp
+    servername: azure.microsoft.com
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "公钥"
+      short-id: "短ID"
+    skip-cert-verify: true
+proxy-groups:
+  - name: PROXY
+    type: select
+    proxies:
+      - "节点IP"
+rules:
+  - MATCH,PROXY
