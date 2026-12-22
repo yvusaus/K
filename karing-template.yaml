@@ -4,7 +4,7 @@ proxies:
   - name: "节点IP"
     type: vless
     server: "节点IP"
-    port: 0
+    port: "端口"
     uuid: "UUID密码"
     network: tcp
     tls: true

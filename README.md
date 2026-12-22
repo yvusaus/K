@@ -2,7 +2,7 @@
 
 把下面代码框整段复制（右上角有复制按钮），改掉占位内容后，在 Karing 里从剪贴板导入。
 
-要改的占位：`节点IP`（三处都要改，名称和 server 填同一个 IP）、`port` 端口、`UUID密码`、`公钥`、`短ID`。
+要改的占位：`节点IP`（三处都要改，名称和 server 填同一个 IP）、`"端口"`（换成端口数字，不带引号）、`UUID密码`、`公钥`、`短ID`。
 
 ```yaml
 mixed-port: 7890
@@ -11,7 +11,7 @@ proxies:
   - name: "节点IP"
     type: vless
     server: "节点IP"
-    port: 0
+    port: "端口"
     uuid: "UUID密码"
     network: tcp
     tls: true
