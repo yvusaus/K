@@ -1,0 +1,35 @@
+# 国内中转（Realm 转发）
+
+手机 → 国内中转 → Azure 节点 10010。运营商看到的是国内连接，不容易掐；游戏 UDP 封装在 TCP 里走。
+
+## 一键安装
+
+在国内机器 root 下执行，把落地机 IP 换成你的 Azure 节点 IP：
+
+```bash
+bash <(wget -qO- https://raw.githubusercontent.com/yvusaus/K/main/install-zhongzhuan.sh) 落地机IP 10010
+```
+
+装完客户端只改服务器地址为国内机器 IP，端口 10010，UUID、公钥、短 ID 都不变。
+
+提醒：云厂商安全组放行 TCP 10010。Karing 不支持 VLESS xudp，游戏/电话用 NekoBox。
+
+## 日常管理
+
+```bash
+zhongzhuan status
+```
+
+```bash
+zhongzhuan restart
+```
+
+```bash
+zhongzhuan log
+```
+
+```bash
+zhongzhuan uninstall
+```
+
+卸载只删中转，BBR 和 TCP 调优保留。
