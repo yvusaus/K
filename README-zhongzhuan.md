@@ -26,9 +26,14 @@ zhongzhuan status
 zhongzhuan list
 ```
 
-换落地机 / 改转发（中文一步步问落地机 IP、端口、监听端口）：
+增加一台落地机转发（一台中转可转多台落地机，中文一步步问落地机 IP、端口、监听端口）：
 ```bash
 zhongzhuan add
+```
+
+删除一条转发规则（按编号删）：
+```bash
+zhongzhuan del
 ```
 
 测试到落地机通不通：
