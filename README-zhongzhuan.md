@@ -4,10 +4,10 @@
 
 ## 一键安装
 
-在国内机器 root 下执行，把落地机 IP 换成你的 Azure 节点 IP：
+在国内机器 root 下执行，脚本会用中文一步步问你落地机 IP、落地机端口、中转机监听端口，照着填就行：
 
 ```bash
-bash <(wget -qO- https://raw.githubusercontent.com/yvusaus/K/main/install-zhongzhuan.sh) 落地机IP 10010
+bash <(wget -qO- https://raw.githubusercontent.com/yvusaus/K/main/install-zhongzhuan.sh)
 ```
 
 装完客户端只改服务器地址为国内机器 IP，端口 10010，UUID、公钥、短 ID 都不变。
