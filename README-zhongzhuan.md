@@ -16,18 +16,22 @@ bash <(wget -qO- https://raw.githubusercontent.com/yvusaus/K/main/install-zhongz
 
 ## 日常管理
 
+看中转状态（服务、监听端口、转发配置）：
 ```bash
 zhongzhuan status
 ```
 
+重启中转服务：
 ```bash
 zhongzhuan restart
 ```
 
+看中转日志（Ctrl+C 退出）：
 ```bash
 zhongzhuan log
 ```
 
+卸载中转（只删中转，BBR 和调优保留）：
 ```bash
 zhongzhuan uninstall
 ```

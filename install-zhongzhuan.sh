@@ -67,7 +67,7 @@ case "$1" in
   restart) systemctl restart realm; sleep 1; systemctl is-active realm;;
   log) journalctl -u realm -f --no-pager;;
   uninstall) systemctl disable --now realm 2>/dev/null || true; rm -rf /etc/realm /etc/systemd/system/realm.service /usr/local/bin/realm /usr/local/bin/zhongzhuan; systemctl daemon-reload; echo "中转已卸载（BBR/调优保留）";;
-  *) echo "用法: zhongzhuan [status|restart|log|uninstall]";;
+  *) echo "用法: zhongzhuan status 看状态 | restart 重启 | log 看日志 | uninstall 卸载";;
 esac
 EOF
 chmod +x /usr/local/bin/zhongzhuan
