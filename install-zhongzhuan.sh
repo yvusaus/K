@@ -4,8 +4,23 @@
 # 例：bash install-zhongzhuan.sh 1.2.3.4 10010
 set -euo pipefail
 [ "$(id -u)" -eq 0 ] || { echo "请用 root 运行" >&2; exit 1; }
-REMOTE_IP="${1:-}"; REMOTE_PORT="${2:-10010}"; LISTEN_PORT="${3:-10010}"
-[ -n "$REMOTE_IP" ] || { echo "用法: bash install-zhongzhuan.sh 落地机IP 落地端口 [本地监听端口]" >&2; exit 1; }
+REMOTE_IP="${1:-}"; REMOTE_PORT="${2:-}"; LISTEN_PORT="${3:-}"
+if [ -z "$REMOTE_IP" ]; then
+  echo "========================================"
+  echo "        国内中转一键安装（Realm）"
+  echo "========================================"
+  read -r -p "请输入落地机 IP（Azure 节点 IP）: " REMOTE_IP
+  read -r -p "请输入落地机端口（默认 10010，直接回车）: " REMOTE_PORT
+  read -r -p "请输入中转机监听端口（默认 10010，直接回车）: " LISTEN_PORT
+  REMOTE_PORT="${REMOTE_PORT:-10010}"; LISTEN_PORT="${LISTEN_PORT:-10010}"
+  echo "----------------------------------------"
+  echo "落地机: $REMOTE_IP:$REMOTE_PORT"
+  echo "中转监听端口: $LISTEN_PORT"
+  read -r -p "确认安装？输入 y 继续: " OK
+  [ "$OK" = "y" ] || [ "$OK" = "Y" ] || { echo "已取消"; exit 0; }
+fi
+REMOTE_PORT="${REMOTE_PORT:-10010}"; LISTEN_PORT="${LISTEN_PORT:-10010}"
+[ -n "$REMOTE_IP" ] || { echo "落地机 IP 不能为空" >&2; exit 1; }
 export DEBIAN_FRONTEND=noninteractive
 echo "=== 1. 基础组件 ==="
 apt-get update -qq && apt-get install -y -qq curl wget ca-certificates iproute2 >/dev/null && echo APT_OK
