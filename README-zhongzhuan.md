@@ -21,6 +21,31 @@ bash <(wget -qO- https://raw.githubusercontent.com/yvusaus/K/main/install-zhongz
 zhongzhuan status
 ```
 
+看当前转发规则：
+```bash
+zhongzhuan list
+```
+
+换落地机 / 改转发（中文一步步问落地机 IP、端口、监听端口）：
+```bash
+zhongzhuan add
+```
+
+测试到落地机通不通：
+```bash
+zhongzhuan check
+```
+
+启动中转：
+```bash
+zhongzhuan start
+```
+
+停止中转：
+```bash
+zhongzhuan stop
+```
+
 重启中转服务：
 ```bash
 zhongzhuan restart
@@ -31,9 +56,12 @@ zhongzhuan restart
 zhongzhuan log
 ```
 
-卸载中转（只删中转，BBR 和调优保留）：
+更新 Realm 到最新版（配置不变）：
+```bash
+zhongzhuan update
+```
+
+卸载中转（只删中转，BBR 和 TCP 调优保留）：
 ```bash
 zhongzhuan uninstall
 ```
-
-卸载只删中转，BBR 和 TCP 调优保留。

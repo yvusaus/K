@@ -62,12 +62,37 @@ systemctl daemon-reload; systemctl enable realm >/dev/null 2>&1 || true; systemc
 echo "=== 5. zhongzhuan 管理命令 ==="
 cat > /usr/local/bin/zhongzhuan <<'EOF'
 #!/bin/bash
+# zhongzhuan 中转管理命令
+cfg=/etc/realm/config.toml
 case "$1" in
-  status|"") systemctl status realm --no-pager -l | head -20; ss -ltnp | grep realm; cat /etc/realm/config.toml;;
+  status|"") echo "=== 服务状态 ==="; systemctl status realm --no-pager -l | head -15; echo "=== 监听端口 ==="; ss -ltnp | grep realm; echo "=== 转发配置 ==="; cat $cfg;;
+  list) echo "当前转发规则："; grep -E 'listen|remote' $cfg;;
+  add|change)
+    read -r -p "请输入落地机 IP: " RIP
+    read -r -p "请输入落地机端口（默认 10010，直接回车）: " RPORT; RPORT="${RPORT:-10010}"
+    read -r -p "请输入中转监听端口（默认 10010，直接回车）: " LPORT; LPORT="${LPORT:-10010}"
+    cat > $cfg <<CFG
+[network]
+no_tcp = false
+use_udp = false
+[[endpoints]]
+listen = "0.0.0.0:$LPORT"
+remote = "$RIP:$RPORT"
+CFG
+    systemctl restart realm; sleep 1; echo "转发已更新: $LPORT -> $RIP:$RPORT，服务: $(systemctl is-active realm)";;
+  check) RIP=$(grep remote $cfg | cut -d'"' -f2); echo "测试到落地机 $RIP ..."; timeout 8 bash -c "exec 3<>/dev/tcp/${RIP%:*}/${RIP#*:}" && echo "落地机端口通" || echo "落地机端口不通，检查落地机节点和安全组";;
+  start) systemctl start realm; sleep 1; systemctl is-active realm;;
+  stop) systemctl stop realm; echo stopped;;
   restart) systemctl restart realm; sleep 1; systemctl is-active realm;;
   log) journalctl -u realm -f --no-pager;;
+  update)
+    ARCH=$(uname -m); case "$ARCH" in x86_64) A=x86_64-unknown-linux-gnu;; aarch64) A=aarch64-unknown-linux-gnu;; *) echo "不支持的架构"; exit 1;; esac
+    VER=$(curl -fsSL https://api.github.com/repos/zhboner/realm/releases/latest | grep -o '"tag_name": *"[^"]*"' | head -1 | cut -d'"' -f4)
+    echo "更新 Realm 到 $VER ..."
+    curl -fsSL "https://github.com/zhboner/realm/releases/download/$VER/realm-$A.tar.gz" -o /tmp/realm.tar.gz && tar -xzf /tmp/realm.tar.gz -C /tmp && install -m 755 /tmp/realm /usr/local/bin/realm && rm -f /tmp/realm.tar.gz /tmp/realm
+    systemctl restart realm; sleep 1; realm --version; systemctl is-active realm;;
   uninstall) systemctl disable --now realm 2>/dev/null || true; rm -rf /etc/realm /etc/systemd/system/realm.service /usr/local/bin/realm /usr/local/bin/zhongzhuan; systemctl daemon-reload; echo "中转已卸载（BBR/调优保留）";;
-  *) echo "用法: zhongzhuan status 看状态 | restart 重启 | log 看日志 | uninstall 卸载";;
+  *) echo "用法（中文说明）:"; echo "  zhongzhuan status   看状态"; echo "  zhongzhuan list     看转发规则"; echo "  zhongzhuan add      换落地机/改转发（中文一步步问）"; echo "  zhongzhuan check    测试落地机通不通"; echo "  zhongzhuan start    启动"; echo "  zhongzhuan stop     停止"; echo "  zhongzhuan restart  重启"; echo "  zhongzhuan log      看日志"; echo "  zhongzhuan update   更新 Realm 到最新版"; echo "  zhongzhuan uninstall 卸载中转";;
 esac
 EOF
 chmod +x /usr/local/bin/zhongzhuan
